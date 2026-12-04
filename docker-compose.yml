@@ -7,8 +7,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    # Publicado apenas em loopback: sem o prefixo 127.0.0.1 o Docker escuta em
+    # todas as interfaces e o banco fica acessível a qualquer máquina da rede local.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -24,8 +26,9 @@ services:
     image: redis:8
     container_name: financeos-redis
     restart: unless-stopped
+    # Loopback apenas: o Redis roda sem senha (requirepass) até ser adotado de fato.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     networks:

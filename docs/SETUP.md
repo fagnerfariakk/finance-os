@@ -2,11 +2,11 @@
 # FinanceOS — Setup
 
 **Documento:** docs/SETUP.md
-**Versão:** 1.0
+**Versão:** 1.1
 **Status:** Aprovado
-**Epic:** EPIC-000
-**Task:** TASK-000.12
-**Última Atualização:** 2026-07-09
+**Epic:** EPIC-001
+**Task:** AUDIT-QW (achados M2, M3, M4)
+**Última Atualização:** 2026-12-03
 
 ---
 
@@ -40,10 +40,16 @@ pnpm install
 
 # 4. Configuração de Ambiente
 
-O projeto utiliza arquivos `.env` para variáveis de configuração local.
+O projeto utiliza arquivos `.env` para variáveis de configuração local. Cada um possui um modelo versionado (`.env.example`); o `.env` real nunca é versionado.
 
-- **`packages/database/.env`**: arquivo de ambiente próprio do pacote de persistência. Necessário porque o projeto utiliza `prisma.config.ts`, que não carrega `.env` automaticamente.
-- **`DATABASE_URL`**: variável obrigatória em `packages/database/.env`, contendo a string de conexão com o PostgreSQL local.
+```bash
+cp .env.example .env
+cp packages/database/.env.example packages/database/.env
+```
+
+- **`.env` (raiz)**: credenciais dos serviços do `docker-compose.yml` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`).
+- **`packages/database/.env`**: arquivo de ambiente próprio do pacote de persistência, carregado pelo `prisma.config.ts` via `dotenv` (o Prisma não carrega `.env` automaticamente quando há `prisma.config.ts`).
+- **`DATABASE_URL`**: variável obrigatória em `packages/database/.env`, contendo a string de conexão com o PostgreSQL local. Deve usar as mesmas credenciais do `.env` da raiz.
 
 Nenhuma credencial real deve ser versionada ou exposta em documentação — os valores devem ser definidos localmente por cada desenvolvedor, com base no serviço provisionado via Docker (ver Seção 5).
 
