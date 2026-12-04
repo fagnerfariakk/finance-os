@@ -1,11 +1,11 @@
 # FinanceOS — Architecture Baseline
 
 **Documento:** docs/architecture/ARCHITECTURE_BASELINE.md
-**Versão:** 1.2
+**Versão:** 1.3
 **Status:** Aprovado
-**Epic:** EPIC-003
-**Task:** TASK-003.5.01
-**Última Atualização:** 2026-07-16
+**Epic:** EPIC-001
+**Task:** AUDIT-QW (achado M3)
+**Última Atualização:** 2026-12-03
 
 ---
 
@@ -105,10 +105,10 @@ Definida em `docker-compose.yml`, raiz do repositório:
 
 | Serviço | Imagem | Porta | Volume | Healthcheck |
 |---|---|---|---|---|
-| `postgres` | `postgres:17` | `5432:5432` | `postgres_data` | `pg_isready` |
-| `redis` | `redis:8` | `6379:6379` | `redis_data` | `redis-cli ping` |
+| `postgres` | `postgres:17` | `127.0.0.1:5432:5432` | `postgres_data` | `pg_isready` |
+| `redis` | `redis:8` | `127.0.0.1:6379:6379` | `redis_data` | `redis-cli ping` |
 
-Ambos os serviços compartilham a rede `financeos-network` (driver `bridge`). Procedimento operacional (subir/derrubar containers, reset de volumes) é responsabilidade de **SETUP** — não repetido aqui.
+As portas são publicadas apenas em loopback (`127.0.0.1`): os serviços não ficam acessíveis a outras máquinas da rede local. Ambos os serviços compartilham a rede `financeos-network` (driver `bridge`). Procedimento operacional (subir/derrubar containers, reset de volumes) é responsabilidade de **SETUP** — não repetido aqui.
 
 ---
 
