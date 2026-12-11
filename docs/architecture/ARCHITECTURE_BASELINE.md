@@ -1,11 +1,11 @@
 # FinanceOS — Architecture Baseline
 
 **Documento:** docs/architecture/ARCHITECTURE_BASELINE.md
-**Versão:** 1.2
+**Versão:** 1.4
 **Status:** Aprovado
-**Epic:** EPIC-003
-**Task:** TASK-003.5.01
-**Última Atualização:** 2026-07-16
+**Epic:** Transversal (arquitetura)
+**Task:** AUDIT-H2
+**Última Atualização:** 2026-12-11
 
 ---
 
@@ -139,7 +139,7 @@ Princípios já registrados em documentos oficiais existentes, consolidados aqui
 
 | Decisão | Estado |
 |---|---|
-| BFF via Next.js App Router, sem backend separado | Aprovada e em vigor |
+| BFF via Next.js App Router, sem backend separado | Aprovada e em vigor — reconfirmada em [ADR 0002](ADR/0002-bff-nextjs.md) (backend NestJS rejeitado) |
 | Prisma como ORM exclusivo sobre PostgreSQL | Aprovada e em vigor |
 | Redis como camada de cache/dados voláteis | Aprovada e em vigor |
 | Turborepo + PNPM workspaces como base do monorepo | Aprovada e em vigor |
