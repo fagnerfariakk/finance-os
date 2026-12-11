@@ -1,0 +1,101 @@
+# CI do FinanceOS: aplica os critérios obrigatórios do QUALITY_GATE (build, lint,
+# documentação) em todo PR e em todo push no develop.
+#
+# Segurança do workflow:
+# - permissions mínimas (somente leitura do código);
+# - actions de terceiros fixadas por SHA de commit (a tag fica no comentário);
+# - checkout sem persistir o token no repositório local.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # O build roda `prisma generate`, que exige a variável mas não conecta ao
+      # banco. Valor fictício, sem credencial real. Declarada em turbo.json
+      # (tasks.build.env) porque o Turbo 2 filtra variáveis não declaradas.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Menor versão suportada (engines: node >=22).
+          node-version: 22
+          # O cache fica com o pnpm/action-setup; o do setup-node chamaria o
+          # pnpm antes de ele estar instalado.
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          # Versão lida do campo packageManager do package.json.
+          cache: true
+
+      - name: Instalar dependências (lockfile congelado)
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+  docs:
+    name: Validação da documentação
+    # tools/validate-docs.ps1 é escrito para Windows PowerShell 5.1
+    # (caminhos com barra invertida), então roda em runner Windows.
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validar documentação
+        shell: powershell
+        run: |
+          & ./tools/validate-docs.ps1
+          $code = $LASTEXITCODE
+          # Contrato do validador: 0 = ok, 1 = só avisos, 2 = erros.
+          # Avisos não reprovam o PR; erros reprovam.
+          if ($code -ge 2) { exit $code }
+          exit 0
+
+  audit:
+    name: Auditoria de dependências
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # TODO(H1): remover continue-on-error depois de atualizar o next para
+    # >=16.4.1. Hoje o develop tem vulnerabilidades críticas conhecidas, e esta
+    # verificação reprovaria todos os PRs. Enquanto isso ela só informa.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: pnpm audit (produção, alta ou acima)
+        run: pnpm audit --prod --audit-level=high
