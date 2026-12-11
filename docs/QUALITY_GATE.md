@@ -2,11 +2,11 @@
 # FinanceOS — Quality Gate
 
 **Documento:** docs/QUALITY_GATE.md
-**Versão:** 1.3
+**Versão:** 1.4
 **Status:** Aprovado
-**Epic:** EPIC-003
-**Task:** TASK-REC-004
-**Última Atualização:** 2026-07-29
+**Epic:** EPIC-001
+**Task:** AUDIT-M7
+**Última Atualização:** 2026-12-11
 
 ---
 
@@ -101,6 +101,7 @@ Nenhuma exceção é assumida silenciosamente — toda dispensa de critério dev
 Uma entrega está apta para merge quando:
 
 - A revisão técnica foi concluída.
+- Os checks obrigatórios do CI (`.github/workflows/ci.yml`) estão verdes: os jobs `quality` (instalação, lint e build) e `docs` (Document Validation) automatizam os critérios Build, Lint e Document Validation da Seção 3. O job `audit` é informativo enquanto houver vulnerabilidades conhecidas pendentes de correção no `develop`.
 - O Quality Gate foi aprovado, conforme os critérios desta política.
 - A documentação permanece consistente com o estado real do projeto.
 - Não há pendências críticas em aberto.

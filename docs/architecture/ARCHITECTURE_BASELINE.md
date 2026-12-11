@@ -1,11 +1,11 @@
 # FinanceOS — Architecture Baseline
 
 **Documento:** docs/architecture/ARCHITECTURE_BASELINE.md
-**Versão:** 1.2
+**Versão:** 1.5
 **Status:** Aprovado
-**Epic:** EPIC-003
-**Task:** TASK-003.5.01
-**Última Atualização:** 2026-07-16
+**Epic:** EPIC-001
+**Task:** AUDIT-M7
+**Última Atualização:** 2026-12-11
 
 ---
 
@@ -118,6 +118,7 @@ Ambos os serviços compartilham a rede `financeos-network` (driver `bridge`). Pr
 - **Critérios de aceite de entrega** (build, lint, testes): responsabilidade de **QUALITY_GATE** e do checklist de validação definido em AI_WORKFLOW Seção 7.
 - **Lint verificado no repositório:** ESLint configurado via flat config (`eslint.config.mjs`) exclusivamente em `apps/web`, executado por `pnpm lint` → `turbo run lint`. Não há configuração de lint compartilhada em `packages/config` no estado atual — o pacote existe apenas como scaffold reservado (ver Seção 4).
 - **Testes:** nenhuma ferramenta de teste está configurada no repositório no estado atual (nenhum framework de testes localizado nos `package.json` existentes).
+- **Integração contínua:** GitHub Actions (`.github/workflows/ci.yml`), executado em todo pull request e em todo push no `develop`. Jobs: `quality` (instalação com lockfile congelado, `pnpm lint`, `pnpm build`, Node 22), `docs` (`tools/validate-docs.ps1` em runner Windows) e `audit` (`pnpm audit --prod --audit-level=high`, apenas informativo até a atualização do Next.js). Actions de terceiros fixadas por SHA de commit; permissões somente leitura.
 
 ---
 
